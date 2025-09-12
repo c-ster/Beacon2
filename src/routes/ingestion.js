@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { analyzeContent } = require('../services/aiAnalysisService');
 const { addFlaggedContent } = require('../services/flaggedContentStore');
+const websocketService = require('../services/websocketService');
 
 // Helper function to process ingestion
 const processIngestion = async (platform, req, res) => {
@@ -21,12 +22,20 @@ const processIngestion = async (platform, req, res) => {
           #################################################
           `);
         }
-        await addFlaggedContent({
+        const newContent = await addFlaggedContent({
           platform,
           author: user || 'Unknown User',
           content,
           ...analysis,
         });
+
+        // Broadcast the new content to all connected clients
+        if (newContent) {
+          websocketService.broadcast({
+            type: 'NEW_FLAGGED_CONTENT',
+            payload: newContent,
+          });
+        }
       }
     }
     res.status(202).json({ message: `${platform} ingestion request received. Processing...` });

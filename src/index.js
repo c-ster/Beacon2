@@ -1,12 +1,15 @@
 // Beacon 2 - Main Application Entry Point
 const express = require('express');
+const http = require('http');
 const helmet = require('helmet');
 const cors = require('cors');
 const morgan = require('morgan');
+const websocketService = require('./services/websocketService');
 
 console.log('Beacon 2 is starting up...');
 
 const app = express();
+const server = http.createServer(app);
 
 // Security Middleware
 app.use(helmet());
@@ -33,7 +36,9 @@ app.get('/', (req, res) => {
 
 // Main application logic will go here
 const startServer = () => {
-  app.listen(PORT, () => {
+  websocketService.init(server);
+
+  server.listen(PORT, () => {
     console.log(`Beacon 2 is running on port ${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
   });
