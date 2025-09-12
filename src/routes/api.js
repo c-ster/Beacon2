@@ -22,9 +22,14 @@ router.get('/briefing', (req, res) => {
  * @desc    Get all content that has been flagged for review
  * @access  Private (for security officers)
  */
-router.get('/flagged-content', (req, res) => {
-  const content = getFlaggedContent();
-  res.json(content);
+router.get('/flagged-content', async (req, res) => {
+  try {
+    const content = await getFlaggedContent();
+    res.json(content);
+  } catch (error) {
+    console.error('Error fetching flagged content:', error);
+    res.status(500).json({ message: 'Internal server error while fetching flagged content.' });
+  }
 });
 
 module.exports = router;
